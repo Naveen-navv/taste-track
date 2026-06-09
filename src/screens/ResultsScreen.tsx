@@ -1,14 +1,4 @@
-import { useState } from 'react';
-import {
-  Dimensions,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View
-} from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { GlassPanel } from '../components/GlassPanel';
 import type { TasteChoice } from '../types';
 import { summarizeTaste } from '../utils/profile';
@@ -18,15 +8,13 @@ type Props = {
   onRestart: () => void;
 };
 
-type Page = {
+type ResultSection = {
   title: string;
   subtitle: string;
   rows: Array<{ icon: string; label: string; color: string }>;
-  minHeight: number;
+  style: object;
 };
 
-const screenWidth = Dimensions.get('window').width;
-const pageWidth = screenWidth;
 const goalItems = ['Active', 'Gym-Goer', 'Walks a lot', 'PCOS & GI Diet'];
 const favoriteCuisines = ['Italian', 'Indian', 'Mexican', 'Lebanese'];
 
@@ -36,30 +24,30 @@ export function ResultsScreen({ choices, onRestart }: Props) {
   const hatedFoods = summary.disliked.length ? summary.disliked.slice(0, 9).map(({ food }) => food.name) : ['Spinach', 'Kale', 'Avocado', 'Quinoa'];
   const topCuisine = summary.topTags.includes('italian') ? 'Italian Food' : 'Italian Food';
 
-  const pages: Page[] = [
+  const sections: ResultSection[] = [
     {
       title: '💪 Lifestyle & Goals',
       subtitle: "We'll use this to tailor our advice & meal plan",
       rows: goalItems.map((label) => ({ icon: '✓', label, color: '#4ADE80' })),
-      minHeight: 294
+      style: styles.listCard
     },
     {
       title: '❤ Foods You Love',
       subtitle: "We'll Recommend These",
       rows: lovedFoods.map((label) => ({ icon: '♥', label, color: '#1DA1FF' })),
-      minHeight: 560
+      style: styles.foodsCard
     },
     {
       title: '🧚‍♂️ Foods You Hate',
       subtitle: 'These will never be on the menu',
       rows: hatedFoods.map((label) => ({ icon: '✓', label, color: '#1DA1FF' })),
-      minHeight: 560
+      style: styles.foodsCard
     },
     {
       title: '👨‍🍳 Your Favorite Cuisines',
       subtitle: 'Flavors you love, all in one place',
       rows: favoriteCuisines.map((label) => ({ icon: '✓', label, color: '#1DA1FF' })),
-      minHeight: 360
+      style: styles.cuisineCard
     }
   ];
 
@@ -79,7 +67,17 @@ export function ResultsScreen({ choices, onRestart }: Props) {
         </View>
       </GlassPanel>
 
-      <ResultPager pages={pages} />
+      {sections.map((section) => (
+        <GlassPanel key={section.title} style={[styles.detailCard, section.style]} intensity={32}>
+          <Text style={styles.cardTitle}>{section.title}</Text>
+          <Text style={styles.cardSubtitle}>{section.subtitle}</Text>
+          <View style={styles.itemList}>
+            {section.rows.map((row, index) => (
+              <ResultRow key={`${section.title}-${row.label}-${index}`} {...row} />
+            ))}
+          </View>
+        </GlassPanel>
+      ))}
 
       <Pressable accessibilityRole="button" onPress={onRestart} style={styles.retake}>
         <Text style={styles.retakeText}>Retake Quizz</Text>
@@ -88,44 +86,6 @@ export function ResultsScreen({ choices, onRestart }: Props) {
         <Text style={styles.shareText}>Share</Text>
       </Pressable>
     </ScrollView>
-  );
-}
-
-function ResultPager({ pages }: { pages: Page[] }) {
-  const [active, setActive] = useState(0);
-
-  const onScrollEnd = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const nextPage = Math.round(event.nativeEvent.contentOffset.x / pageWidth);
-    setActive(Math.max(0, Math.min(pages.length - 1, nextPage)));
-  };
-
-  return (
-    <View style={styles.pagerWrap}>
-      <ScrollView
-        horizontal
-        pagingEnabled
-        decelerationRate="fast"
-        onMomentumScrollEnd={onScrollEnd}
-        showsHorizontalScrollIndicator={false}
-        snapToInterval={pageWidth}
-        snapToAlignment="start"
-      >
-        {pages.map((page) => (
-          <View key={page.title} style={styles.pageSlot}>
-            <GlassPanel style={[styles.detailCard, { minHeight: page.minHeight }]} intensity={32}>
-              <Text style={styles.cardTitle}>{page.title}</Text>
-              <Text style={styles.cardSubtitle}>{page.subtitle}</Text>
-              <View style={styles.itemList}>
-                {page.rows.map((row, index) => (
-                  <ResultRow key={`${page.title}-${row.label}-${index}`} {...row} />
-                ))}
-              </View>
-              <PagerDots active={active} count={pages.length} />
-            </GlassPanel>
-          </View>
-        ))}
-      </ScrollView>
-    </View>
   );
 }
 
@@ -145,16 +105,6 @@ function ResultRow({ color, icon, label }: { color: string; icon: string; label:
         <Text style={styles.rowIconText}>{icon}</Text>
       </View>
       <Text style={styles.rowLabel}>{label}</Text>
-    </View>
-  );
-}
-
-function PagerDots({ active, count }: { active: number; count: number }) {
-  return (
-    <View style={styles.dots}>
-      {Array.from({ length: count }).map((_, index) => (
-        <View key={index} style={[styles.dot, index === active && styles.dotActive]} />
-      ))}
     </View>
   );
 }
@@ -194,8 +144,8 @@ const styles = StyleSheet.create({
     marginTop: 48
   },
   highlightCard: {
-    backgroundColor: 'rgba(40,40,40,0.48)',
-    borderColor: 'rgba(255,255,255,0.14)',
+    backgroundColor: 'rgba(38,38,38,0.34)',
+    borderColor: 'rgba(255,255,255,0.08)',
     height: 160,
     justifyContent: 'center',
     paddingHorizontal: 38
@@ -223,24 +173,25 @@ const styles = StyleSheet.create({
     backgroundColor: '#ffffff',
     height: 21,
     marginBottom: 42,
-    opacity: 0.78,
+    opacity: 0.6,
     width: 1
   },
-  pagerWrap: {
-    marginLeft: -20,
-    marginRight: -20,
-    marginTop: 34
-  },
-  pageSlot: {
-    paddingHorizontal: 20,
-    width: pageWidth
-  },
   detailCard: {
-    backgroundColor: 'rgba(48,48,48,0.52)',
-    borderColor: 'rgba(255,255,255,0.13)',
+    backgroundColor: 'rgba(42,42,42,0.34)',
+    borderColor: 'rgba(255,255,255,0.08)',
+    marginTop: 34,
     paddingHorizontal: 37,
     paddingTop: 18,
     paddingBottom: 22
+  },
+  listCard: {
+    minHeight: 294
+  },
+  foodsCard: {
+    minHeight: 560
+  },
+  cuisineCard: {
+    minHeight: 360
   },
   cardTitle: {
     color: '#ababab',
@@ -248,7 +199,7 @@ const styles = StyleSheet.create({
     fontWeight: '900'
   },
   cardSubtitle: {
-    borderBottomColor: 'rgba(255,255,255,0.12)',
+    borderBottomColor: 'rgba(255,255,255,0.1)',
     borderBottomWidth: 1,
     color: '#9a9a9a',
     fontSize: 14,
@@ -261,7 +212,7 @@ const styles = StyleSheet.create({
   },
   row: {
     alignItems: 'center',
-    borderBottomColor: 'rgba(255,255,255,0.1)',
+    borderBottomColor: 'rgba(255,255,255,0.09)',
     borderBottomWidth: 1,
     flexDirection: 'row',
     minHeight: 52
@@ -284,22 +235,6 @@ const styles = StyleSheet.create({
     color: '#f2f2f2',
     fontSize: 17,
     fontWeight: '500'
-  },
-  dots: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: 8,
-    justifyContent: 'center',
-    marginTop: 18
-  },
-  dot: {
-    backgroundColor: '#6f6f6f',
-    borderRadius: 999,
-    height: 8,
-    width: 8
-  },
-  dotActive: {
-    backgroundColor: '#ffffff'
   },
   retake: {
     alignItems: 'center',
