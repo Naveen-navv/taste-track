@@ -17,7 +17,7 @@ Scan the QR code with Expo Go on Android or iOS. You can also run `npm run andro
 - `expo-blur` for frosted glass on iOS, with an Android fallback that uses translucent layered views, borders, shadows, and elevation.
 - `react-native-gesture-handler` for Expo Go gesture compatibility.
 - React Native `Animated` and `PanResponder` for swipe physics, card rotation, and like/dislike labels.
-- `@expo/vector-icons` for platform-safe icon buttons and bottom navigation.
+- Built-in text symbols and emoji for the Figma-style quiz controls and profile highlights.
 
 ## Platform Handling
 
@@ -26,9 +26,9 @@ Native blur varies by platform. iOS uses `BlurView` with a dark tint and translu
 ## Assumptions And Trade-Offs
 
 - The ClickUp document was accessible and used as the implementation brief.
-- The Figma link was present, but the Figma API reported no access and the browser view redirected to recents after loading placeholders. I matched the documented visual requirements: dark gradient background, green accent, frosted glass cards, circular icon actions, progress bar, and glass bottom navigation.
-- Navigation is custom and local because the task only needs three screens and no deep linking/authentication.
-- Food data is hardcoded from the provided appendix, with Unsplash image widths increased for sharper phone rendering.
+- The exported frames in `figma_export_images` were used as the visual source of truth after the Figma API/browser session could not access the live file.
+- The Figma exports show flow controls and bottom swipe actions, but not a persistent bottom navigation bar. I prioritized the exported frames for visual fidelity and kept navigation as the intro CTA, swipe decisions, automatic results transition, and retake action.
+- Food data is hardcoded from the provided appendix.
 
 ## Time Breakdown
 

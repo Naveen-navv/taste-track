@@ -13,7 +13,7 @@ export type Cuisine = {
   description: string;
 };
 
-export type Decision = 'liked' | 'disliked';
+export type Decision = 'liked' | 'disliked' | 'unsure' | 'superLiked';
 
 export type TasteChoice = {
   food: Food;

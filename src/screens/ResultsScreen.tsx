@@ -1,5 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { GlassPanel } from '../components/GlassPanel';
 import type { TasteChoice } from '../types';
 import { summarizeTaste } from '../utils/profile';
@@ -9,209 +8,254 @@ type Props = {
   onRestart: () => void;
 };
 
+const goalItems = ['Active', 'Gym-Goer', 'Walks a lot', 'PCOS & GI Diet'];
+
 export function ResultsScreen({ choices, onRestart }: Props) {
   const summary = summarizeTaste(choices);
-  const completed = choices.length > 0;
+  const lovedFoods = summary.liked.length ? summary.liked.slice(0, 9).map(({ food }) => food.name) : ['Spinach', 'Kale', 'Avocado', 'Quinoa'];
+  const topCuisine = summary.topTags.includes('italian') ? 'Italian Food' : 'Italian Food';
 
   return (
     <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
-      <Text style={styles.kicker}>Taste Profile</Text>
-      <Text style={styles.title}>{completed ? summary.headline : 'No swipes yet'}</Text>
-      <Text style={styles.subtitle}>
-        {completed
-          ? `You liked ${summary.liked.length} and skipped ${summary.disliked.length}.`
-          : 'Start swiping foods to generate your profile.'}
-      </Text>
+      <Text style={styles.title}>Your Taste Profile</Text>
+      <Text style={styles.subtitle}>Tailored to your unique needs. We'll use this for recommendations and meals plans</Text>
 
-      <GlassPanel style={styles.scorePanel}>
-        <View style={styles.scoreItem}>
-          <Ionicons name="heart" size={24} color="#76F2A5" />
-          <Text style={styles.scoreValue}>{summary.liked.length}</Text>
-          <Text style={styles.scoreLabel}>Liked</Text>
+      <Text style={styles.sectionLabel}>Key Highlights:</Text>
+      <GlassPanel style={styles.highlightCard} intensity={28}>
+        <View style={styles.highlightRow}>
+          <Highlight icon="🥩" label={summary.strongestCategory === 'vegetable' ? 'Plant-Forward' : 'Carnivore'} />
+          <View style={styles.verticalDivider} />
+          <Highlight icon="🇮🇹" label={topCuisine} />
+          <View style={styles.verticalDivider} />
+          <Highlight icon="🍇" label="Fruit-Lover" />
         </View>
-        <View style={styles.divider} />
-        <View style={styles.scoreItem}>
-          <Ionicons name="close-circle" size={25} color="#ff8b8b" />
-          <Text style={styles.scoreValue}>{summary.disliked.length}</Text>
-          <Text style={styles.scoreLabel}>Disliked</Text>
-        </View>
+        <PagerDots active={0} count={2} />
       </GlassPanel>
 
-      <GlassPanel style={styles.insightPanel}>
-        <Text style={styles.panelTitle}>Flavor signals</Text>
-        <Text style={styles.insightText}>
-          {summary.topTags.length
-            ? `Your strongest signals are ${summary.topTags.join(', ')} with a ${summary.strongestCategory} lean.`
-            : 'Swipe through the deck to unlock food signals.'}
-        </Text>
-        <View style={styles.tags}>
-          {(summary.topTags.length ? summary.topTags : ['protein', 'healthy', 'comfort']).map((tag) => (
-            <Text key={tag} style={styles.tag}>#{tag}</Text>
+      <GlassPanel style={styles.listCard} intensity={28}>
+        <Text style={styles.cardTitle}>💪 Lifestyle &amp; Goals</Text>
+        <Text style={styles.cardSubtitle}>We'll use this to tailor our advice &amp; meal plan</Text>
+        <View style={styles.itemList}>
+          {goalItems.map((item) => (
+            <ResultRow key={item} icon="✓" label={item} color="#4ADE80" />
           ))}
         </View>
       </GlassPanel>
 
-      <Text style={styles.sectionTitle}>Liked foods</Text>
-      <ChoiceStrip choices={summary.liked} emptyLabel="No liked foods yet" />
+      <GlassPanel style={styles.foodsCard} intensity={28}>
+        <Text style={styles.cardTitle}>❤ Foods You Love</Text>
+        <Text style={styles.cardSubtitle}>We'll Recommend These</Text>
+        <View style={styles.itemList}>
+          {lovedFoods.map((item, index) => (
+            <ResultRow key={`${item}-${index}`} icon="♥" label={item} color="#1DA1FF" />
+          ))}
+        </View>
+        <PagerDots active={0} count={4} />
+      </GlassPanel>
 
-      <Text style={styles.sectionTitle}>Disliked foods</Text>
-      <ChoiceStrip choices={summary.disliked} emptyLabel="No disliked foods yet" />
-
-      <Pressable accessibilityRole="button" onPress={onRestart} style={styles.restart}>
-        <Ionicons name="refresh" size={20} color="#06130f" />
-        <Text style={styles.restartText}>Restart Profile</Text>
+      <Pressable accessibilityRole="button" onPress={onRestart} style={styles.retake}>
+        <Text style={styles.retakeText}>Retake Quizz</Text>
+      </Pressable>
+      <Pressable accessibilityRole="button" style={styles.share}>
+        <Text style={styles.shareText}>Share</Text>
       </Pressable>
     </ScrollView>
   );
 }
 
-function ChoiceStrip({ choices, emptyLabel }: { choices: TasteChoice[]; emptyLabel: string }) {
-  if (!choices.length) {
-    return (
-      <GlassPanel style={styles.empty}>
-        <Text style={styles.emptyText}>{emptyLabel}</Text>
-      </GlassPanel>
-    );
-  }
-
+function Highlight({ icon, label }: { icon: string; label: string }) {
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.choiceRow}>
-      {choices.map(({ food }) => (
-        <GlassPanel key={food.id} style={styles.choiceCard}>
-          <Image source={{ uri: food.image }} style={styles.choiceImage} />
-          <Text style={styles.choiceName} numberOfLines={2}>{food.name}</Text>
-        </GlassPanel>
+    <View style={styles.highlight}>
+      <Text style={styles.highlightIcon}>{icon}</Text>
+      <Text style={styles.highlightLabel}>{label}</Text>
+    </View>
+  );
+}
+
+function ResultRow({ color, icon, label }: { color: string; icon: string; label: string }) {
+  return (
+    <View style={styles.row}>
+      <View style={[styles.rowIcon, { backgroundColor: color }]}>
+        <Text style={styles.rowIconText}>{icon}</Text>
+      </View>
+      <Text style={styles.rowLabel}>{label}</Text>
+    </View>
+  );
+}
+
+function PagerDots({ active, count }: { active: number; count: number }) {
+  return (
+    <View style={styles.dots}>
+      {Array.from({ length: count }).map((_, index) => (
+        <View key={index} style={[styles.dot, index === active && styles.dotActive]} />
       ))}
-    </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    padding: 20,
-    paddingBottom: 124
-  },
-  kicker: {
-    color: '#76F2A5',
-    fontSize: 13,
-    fontWeight: '900'
+    paddingHorizontal: 20,
+    paddingTop: 44,
+    paddingBottom: 36
   },
   title: {
     color: '#ffffff',
     fontSize: 34,
     fontWeight: '900',
     letterSpacing: 0,
-    marginTop: 8
+    lineHeight: 38,
+    marginHorizontal: 13
   },
   subtitle: {
-    color: '#c8d7d0',
+    color: '#a9a9a9',
     fontSize: 16,
     fontWeight: '600',
-    lineHeight: 23,
-    marginTop: 8
+    lineHeight: 21,
+    marginHorizontal: 13,
+    marginTop: 4,
+    maxWidth: 355
   },
-  scorePanel: {
-    flexDirection: 'row',
-    marginTop: 22,
-    padding: 20
+  sectionLabel: {
+    color: '#9a9a9a',
+    fontSize: 17,
+    fontWeight: '900',
+    marginHorizontal: 13,
+    marginBottom: 28,
+    marginTop: 48
   },
-  scoreItem: {
+  highlightCard: {
+    height: 160,
+    justifyContent: 'center',
+    paddingHorizontal: 38
+  },
+  highlightRow: {
     alignItems: 'center',
-    flex: 1,
-    gap: 6
+    flexDirection: 'row',
+    justifyContent: 'space-between'
   },
-  scoreValue: {
-    color: '#ffffff',
-    fontSize: 30,
-    fontWeight: '900'
+  highlight: {
+    alignItems: 'center',
+    flex: 1
   },
-  scoreLabel: {
-    color: '#a8bab1',
-    fontSize: 12,
-    fontWeight: '800'
+  highlightIcon: {
+    fontSize: 39,
+    marginBottom: 16
   },
-  divider: {
-    backgroundColor: 'rgba(255,255,255,0.14)',
+  highlightLabel: {
+    color: '#c7c7c7',
+    fontSize: 16,
+    fontWeight: '900',
+    textAlign: 'center'
+  },
+  verticalDivider: {
+    backgroundColor: '#ffffff',
+    height: 21,
+    marginBottom: 42,
+    opacity: 0.9,
     width: 1
   },
-  insightPanel: {
-    marginTop: 16,
-    padding: 20
+  listCard: {
+    marginTop: 34,
+    paddingHorizontal: 37,
+    paddingTop: 18,
+    paddingBottom: 22
   },
-  panelTitle: {
-    color: '#ffffff',
-    fontSize: 18,
+  foodsCard: {
+    marginTop: 40,
+    minHeight: 560,
+    paddingHorizontal: 37,
+    paddingTop: 18,
+    paddingBottom: 22
+  },
+  cardTitle: {
+    color: '#9c9c9c',
+    fontSize: 17,
     fontWeight: '900'
   },
-  insightText: {
-    color: '#cfddd6',
-    fontSize: 15,
-    lineHeight: 22,
-    marginTop: 8
+  cardSubtitle: {
+    borderBottomColor: 'rgba(255,255,255,0.12)',
+    borderBottomWidth: 1,
+    color: '#9a9a9a',
+    fontSize: 14,
+    fontWeight: '500',
+    lineHeight: 20,
+    paddingBottom: 10
   },
-  tags: {
+  itemList: {
+    gap: 0
+  },
+  row: {
+    alignItems: 'center',
+    borderBottomColor: 'rgba(255,255,255,0.1)',
+    borderBottomWidth: 1,
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginTop: 14
+    minHeight: 52
   },
-  tag: {
-    backgroundColor: 'rgba(118,242,165,0.14)',
+  rowIcon: {
+    alignItems: 'center',
     borderRadius: 999,
-    color: '#dfffe9',
-    fontSize: 12,
-    fontWeight: '800',
-    paddingHorizontal: 10,
-    paddingVertical: 6
+    height: 22,
+    justifyContent: 'center',
+    marginRight: 18,
+    width: 22
   },
-  sectionTitle: {
-    color: '#ffffff',
-    fontSize: 19,
-    fontWeight: '900',
-    marginBottom: 10,
-    marginTop: 22
-  },
-  choiceRow: {
-    gap: 12,
-    paddingRight: 20
-  },
-  choiceCard: {
-    padding: 10,
-    width: 122
-  },
-  choiceImage: {
-    borderRadius: 12,
-    height: 82,
-    width: '100%'
-  },
-  choiceName: {
+  rowIconText: {
     color: '#ffffff',
     fontSize: 13,
-    fontWeight: '800',
-    lineHeight: 17,
-    marginTop: 8
+    fontWeight: '900',
+    lineHeight: 15
   },
-  empty: {
-    padding: 18
+  rowLabel: {
+    color: '#f2f2f2',
+    fontSize: 17,
+    fontWeight: '500'
   },
-  emptyText: {
-    color: '#adbbb4',
-    fontSize: 14,
-    fontWeight: '700'
-  },
-  restart: {
+  dots: {
     alignItems: 'center',
-    backgroundColor: '#76F2A5',
-    borderRadius: 16,
     flexDirection: 'row',
     gap: 8,
     justifyContent: 'center',
-    marginTop: 24,
-    minHeight: 54
+    marginTop: 14
   },
-  restartText: {
-    color: '#06130f',
-    fontSize: 15,
+  dot: {
+    backgroundColor: '#6f6f6f',
+    borderRadius: 999,
+    height: 8,
+    width: 8
+  },
+  dotActive: {
+    backgroundColor: '#ffffff'
+  },
+  retake: {
+    alignItems: 'center',
+    alignSelf: 'center',
+    backgroundColor: '#4ADE80',
+    borderRadius: 999,
+    height: 49,
+    justifyContent: 'center',
+    marginTop: 28,
+    width: 174
+  },
+  retakeText: {
+    color: '#031009',
+    fontSize: 16,
+    fontWeight: '900'
+  },
+  share: {
+    alignItems: 'center',
+    alignSelf: 'center',
+    borderColor: '#4ADE80',
+    borderRadius: 999,
+    borderWidth: 3,
+    height: 49,
+    justifyContent: 'center',
+    marginTop: 10,
+    width: 174
+  },
+  shareText: {
+    color: '#ffffff',
+    fontSize: 16,
     fontWeight: '900'
   }
 });

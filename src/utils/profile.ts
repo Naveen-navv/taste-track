@@ -1,13 +1,13 @@
 import type { TasteChoice } from '../types';
 
 export function summarizeTaste(choices: TasteChoice[]) {
-  const liked = choices.filter((choice) => choice.decision === 'liked');
+  const liked = choices.filter((choice) => choice.decision === 'liked' || choice.decision === 'superLiked');
   const disliked = choices.filter((choice) => choice.decision === 'disliked');
   const tagScores = new Map<string, number>();
   const categoryScores = new Map<string, number>();
 
   choices.forEach(({ food, decision }) => {
-    const weight = decision === 'liked' ? 1 : -1;
+    const weight = decision === 'superLiked' ? 2 : decision === 'liked' ? 1 : decision === 'disliked' ? -1 : 0;
     categoryScores.set(food.category, (categoryScores.get(food.category) ?? 0) + weight);
     food.tags.forEach((tag) => tagScores.set(tag, (tagScores.get(tag) ?? 0) + weight));
   });

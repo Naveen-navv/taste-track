@@ -1,50 +1,64 @@
 import { useMemo, useRef } from 'react';
-import { Animated, PanResponder, StyleSheet, Text, View } from 'react-native';
-import { FoodCard } from '../components/FoodCard';
+import { Animated, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
 import { GlassPanel } from '../components/GlassPanel';
 import { ProgressBar } from '../components/ProgressBar';
-import type { Food } from '../types';
+import type { Decision, Food } from '../types';
 
 type Props = {
   foods: Food[];
   currentIndex: number;
   likedCount: number;
   dislikedCount: number;
-  onChoose: (liked: boolean) => void;
+  onChoose: (decision: Decision) => void;
 };
+
+const foodIcons: Record<string, string> = {
+  'Grilled Salmon': '🐟',
+  'Chicken Breast': '🍗',
+  Steak: '🥩',
+  Tofu: '⬜',
+  Eggs: '🥚',
+  Shrimp: '🍤',
+  'White Rice': '🍚',
+  Pasta: '🍝',
+  Potatoes: '🥔',
+  Quinoa: '🥣',
+  Oatmeal: '🥣',
+  Bread: '🍞',
+  Broccoli: '🥦',
+  Spinach: '🥗',
+  Kale: '🥬',
+  Carrots: '🥕',
+  'Bell Peppers': '🫑',
+  Avocado: '🥑',
+  'Sweet Potato': '🍠',
+  Cheese: '🧀',
+  'Greek Yogurt': '🥣',
+  Nuts: '🥜',
+  'Black Beans': '🫘',
+  Sushi: '🍣',
+  Pizza: '🍕',
+  Salad: '🥗',
+  Burger: '🍔',
+  'Smoothie Bowl': '🍓',
+  Tacos: '🌮',
+  Ramen: '🍜'
+};
+
+function promptFor(food: Food) {
+  const plural = food.name === 'Salad' ? 'salads' : food.name.toLowerCase();
+  return `I love eating ${plural}`;
+}
 
 export function SwipeScreen({ foods, currentIndex, likedCount, dislikedCount, onChoose }: Props) {
   const pan = useRef(new Animated.ValueXY()).current;
   const currentFood = foods[currentIndex];
-  const progress = currentIndex / foods.length;
+  const progress = Math.max(0.22, currentIndex / foods.length);
 
   const rotate = pan.x.interpolate({
     inputRange: [-220, 0, 220],
-    outputRange: ['-14deg', '0deg', '14deg']
+    outputRange: ['-10deg', '0deg', '10deg']
   });
-
-  const likeOpacity = pan.x.interpolate({
-    inputRange: [24, 120],
-    outputRange: [0, 1],
-    extrapolate: 'clamp'
-  });
-
-  const dislikeOpacity = pan.x.interpolate({
-    inputRange: [-120, -24],
-    outputRange: [1, 0],
-    extrapolate: 'clamp'
-  });
-
-  const settleChoice = (liked: boolean) => {
-    Animated.timing(pan, {
-      duration: 180,
-      toValue: { x: liked ? 520 : -520, y: 20 },
-      useNativeDriver: true
-    }).start(() => {
-      pan.setValue({ x: 0, y: 0 });
-      onChoose(liked);
-    });
-  };
 
   const panResponder = useMemo(
     () =>
@@ -53,11 +67,11 @@ export function SwipeScreen({ foods, currentIndex, likedCount, dislikedCount, on
         onPanResponderMove: Animated.event([null, { dx: pan.x, dy: pan.y }], { useNativeDriver: false }),
         onPanResponderRelease: (_, gesture) => {
           if (gesture.dx > 110) {
-            settleChoice(true);
+            choose('liked');
             return;
           }
           if (gesture.dx < -110) {
-            settleChoice(false);
+            choose('disliked');
             return;
           }
           Animated.spring(pan, {
@@ -71,12 +85,23 @@ export function SwipeScreen({ foods, currentIndex, likedCount, dislikedCount, on
     [pan, currentIndex]
   );
 
+  const choose = (decision: Decision) => {
+    const direction = decision === 'disliked' ? -520 : 520;
+    Animated.timing(pan, {
+      duration: decision === 'unsure' ? 120 : 180,
+      toValue: { x: decision === 'unsure' ? 0 : direction, y: decision === 'unsure' ? -40 : 18 },
+      useNativeDriver: true
+    }).start(() => {
+      pan.setValue({ x: 0, y: 0 });
+      onChoose(decision);
+    });
+  };
+
   if (!currentFood) {
     return (
       <View style={styles.container}>
         <GlassPanel style={styles.donePanel}>
           <Text style={styles.doneTitle}>Taste profile complete</Text>
-          <Text style={styles.doneText}>Open Profile to review the foods you liked and skipped.</Text>
         </GlassPanel>
       </View>
     );
@@ -84,107 +109,124 @@ export function SwipeScreen({ foods, currentIndex, likedCount, dislikedCount, on
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.kicker}>CalorAI Taste Profile</Text>
-        <Text style={styles.title}>What would you eat?</Text>
+      <View style={styles.progressWrap}>
         <ProgressBar value={progress} />
       </View>
 
-      <View style={styles.cardStage}>
-        {foods[currentIndex + 1] ? (
-          <View style={styles.nextCard}>
-            <FoodCard
-              food={foods[currentIndex + 1]}
-              index={currentIndex + 1}
-              total={foods.length}
-              pan={new Animated.ValueXY()}
-              panHandlers={{}}
-              rotate="0deg"
-              likeOpacity={new Animated.Value(0)}
-              dislikeOpacity={new Animated.Value(0)}
-              onChoose={() => undefined}
-            />
-          </View>
-        ) : null}
-        <FoodCard
-          food={currentFood}
-          index={currentIndex}
-          total={foods.length}
-          pan={pan}
-          panHandlers={panResponder.panHandlers}
-          rotate={rotate}
-          likeOpacity={likeOpacity}
-          dislikeOpacity={dislikeOpacity}
-          onChoose={settleChoice}
-        />
+      <Animated.View
+        {...panResponder.panHandlers}
+        style={[styles.cardWrap, { transform: [{ translateX: pan.x }, { translateY: pan.y }, { rotate }] }]}
+      >
+        <GlassPanel style={styles.card} intensity={30}>
+          <Text style={styles.foodIcon}>{foodIcons[currentFood.name] ?? '🍽️'}</Text>
+          <Text style={styles.statement}>{promptFor(currentFood)}</Text>
+        </GlassPanel>
+      </Animated.View>
+
+      <View style={styles.actions}>
+        <ActionButton color="#ff1010" label="Swipe Left" icon="×" onPress={() => choose('disliked')} glow />
+        <ActionButton color="#8b8b8b" label="Not Sure" icon="?" onPress={() => choose('unsure')} />
+        <ActionButton color="#6f6cff" label="Super Like" icon="★" onPress={() => choose('superLiked')} />
+        <ActionButton color="#00c90d" label="Swipe Right" icon="♥" onPress={() => choose('liked')} glow />
       </View>
 
-      <GlassPanel style={styles.stats}>
-        <View>
-          <Text style={styles.statValue}>{likedCount}</Text>
-          <Text style={styles.statLabel}>liked</Text>
-        </View>
-        <View>
-          <Text style={styles.statValue}>{dislikedCount}</Text>
-          <Text style={styles.statLabel}>skipped</Text>
-        </View>
-        <View>
-          <Text style={styles.statValue}>{foods.length - currentIndex}</Text>
-          <Text style={styles.statLabel}>left</Text>
-        </View>
-      </GlassPanel>
+      <Text style={styles.hiddenCounts}>{likedCount} liked · {dislikedCount} disliked</Text>
     </View>
+  );
+}
+
+function ActionButton({
+  color,
+  icon,
+  label,
+  glow,
+  onPress
+}: {
+  color: string;
+  icon: string;
+  label: string;
+  glow?: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable accessibilityRole="button" onPress={onPress} style={styles.action}>
+      <View style={[styles.actionCircle, { backgroundColor: color }, glow && { shadowColor: color, shadowOpacity: 0.75 }]}>
+        <Text style={styles.actionIcon}>{icon}</Text>
+      </View>
+      <Text style={styles.actionLabel}>{label}</Text>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 20,
-    paddingBottom: 104
+    paddingHorizontal: 20,
+    paddingTop: 42
   },
-  header: {
-    gap: 10,
-    marginBottom: 18
+  progressWrap: {
+    marginHorizontal: 15,
+    marginBottom: 158
   },
-  kicker: {
-    color: '#76F2A5',
-    fontSize: 13,
-    fontWeight: '900'
+  cardWrap: {
+    height: 498
   },
-  title: {
-    color: '#ffffff',
-    fontSize: 31,
-    fontWeight: '900',
-    letterSpacing: 0
-  },
-  cardStage: {
+  card: {
+    alignItems: 'center',
     flex: 1,
-    minHeight: 470
+    justifyContent: 'center',
+    paddingHorizontal: 36
   },
-  nextCard: {
-    ...StyleSheet.absoluteFill,
-    opacity: 0.35,
-    transform: [{ scale: 0.95 }, { translateY: 16 }]
+  foodIcon: {
+    fontSize: 78,
+    marginBottom: 58
   },
-  stats: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    marginTop: 18,
-    padding: 16
-  },
-  statValue: {
-    color: '#ffffff',
-    fontSize: 22,
+  statement: {
+    color: '#dedede',
+    fontSize: 26,
     fontWeight: '900',
+    letterSpacing: 0,
+    lineHeight: 32,
     textAlign: 'center'
   },
-  statLabel: {
-    color: '#a8bab1',
-    fontSize: 12,
+  actions: {
+    bottom: 30,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    left: 28,
+    position: 'absolute',
+    right: 28
+  },
+  action: {
+    alignItems: 'center',
+    width: 76
+  },
+  actionCircle: {
+    alignItems: 'center',
+    borderRadius: 999,
+    height: 72,
+    justifyContent: 'center',
+    marginBottom: 12,
+    shadowOffset: { width: 0, height: 0 },
+    shadowRadius: 18,
+    width: 72,
+    elevation: 10
+  },
+  actionIcon: {
+    color: '#ffffff',
+    fontSize: 34,
     fontWeight: '700',
-    marginTop: 2,
+    lineHeight: 38
+  },
+  actionLabel: {
+    color: '#686868',
+    fontSize: 11,
+    fontWeight: '700',
     textAlign: 'center'
+  },
+  hiddenCounts: {
+    color: 'transparent',
+    height: 0
   },
   donePanel: {
     marginTop: 160,
@@ -194,11 +236,5 @@ const styles = StyleSheet.create({
     color: '#ffffff',
     fontSize: 28,
     fontWeight: '900'
-  },
-  doneText: {
-    color: '#c7d6cf',
-    fontSize: 16,
-    lineHeight: 23,
-    marginTop: 10
   }
 });
