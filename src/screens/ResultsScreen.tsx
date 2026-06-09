@@ -9,10 +9,12 @@ type Props = {
 };
 
 const goalItems = ['Active', 'Gym-Goer', 'Walks a lot', 'PCOS & GI Diet'];
+const favoriteCuisines = ['Italian', 'Indian', 'Mexican', 'Lebanese'];
 
 export function ResultsScreen({ choices, onRestart }: Props) {
   const summary = summarizeTaste(choices);
   const lovedFoods = summary.liked.length ? summary.liked.slice(0, 9).map(({ food }) => food.name) : ['Spinach', 'Kale', 'Avocado', 'Quinoa'];
+  const hatedFoods = summary.disliked.length ? summary.disliked.slice(0, 9).map(({ food }) => food.name) : ['Spinach', 'Kale', 'Avocado', 'Quinoa'];
   const topCuisine = summary.topTags.includes('italian') ? 'Italian Food' : 'Italian Food';
 
   return (
@@ -51,6 +53,28 @@ export function ResultsScreen({ choices, onRestart }: Props) {
           ))}
         </View>
         <PagerDots active={0} count={4} />
+      </GlassPanel>
+
+      <GlassPanel style={styles.foodsCard} intensity={28}>
+        <Text style={styles.cardTitle}>🧚‍♂️ Foods You Hate</Text>
+        <Text style={styles.cardSubtitle}>These will never be on the menu</Text>
+        <View style={styles.itemList}>
+          {hatedFoods.map((item, index) => (
+            <ResultRow key={`${item}-${index}`} icon="✓" label={item} color="#1DA1FF" />
+          ))}
+        </View>
+        <PagerDots active={1} count={4} />
+      </GlassPanel>
+
+      <GlassPanel style={styles.cuisineCard} intensity={28}>
+        <Text style={styles.cardTitle}>👨‍🍳 Your Favorite Cuisines</Text>
+        <Text style={styles.cardSubtitle}>Flavors you love, all in one place</Text>
+        <View style={styles.itemList}>
+          {favoriteCuisines.map((item) => (
+            <ResultRow key={item} icon="✓" label={item} color="#1DA1FF" />
+          ))}
+        </View>
+        <PagerDots active={3} count={4} />
       </GlassPanel>
 
       <Pressable accessibilityRole="button" onPress={onRestart} style={styles.retake}>
@@ -164,6 +188,13 @@ const styles = StyleSheet.create({
   foodsCard: {
     marginTop: 40,
     minHeight: 560,
+    paddingHorizontal: 37,
+    paddingTop: 18,
+    paddingBottom: 22
+  },
+  cuisineCard: {
+    marginTop: 40,
+    minHeight: 360,
     paddingHorizontal: 37,
     paddingTop: 18,
     paddingBottom: 22
