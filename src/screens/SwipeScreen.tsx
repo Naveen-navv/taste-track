@@ -124,10 +124,10 @@ export function SwipeScreen({ foods, currentIndex, likedCount, dislikedCount, on
       </Animated.View>
 
       <View style={styles.actions}>
-        <ActionButton color="#ff1010" label="Swipe Left" icon="×" onPress={() => choose('disliked')} glow />
-        <ActionButton color="#8b8b8b" label="Not Sure" icon="?" onPress={() => choose('unsure')} />
-        <ActionButton color="#6f6cff" label="Super Like" icon="★" onPress={() => choose('superLiked')} />
-        <ActionButton color="#00c90d" label="Swipe Right" icon="♥" onPress={() => choose('liked')} glow />
+        <ActionButton color="#ff1010" label="Swipe Left" icon="×" size="large" onPress={() => choose('disliked')} glow />
+        <ActionButton color="#8b8b8b" label="Not Sure" icon="?" size="small" onPress={() => choose('unsure')} />
+        <ActionButton color="#6f6cff" label="Super Like" icon="★" size="small" onPress={() => choose('superLiked')} />
+        <ActionButton color="#00c90d" label="Swipe Right" icon="♥" size="large" onPress={() => choose('liked')} glow />
       </View>
 
       <Text style={styles.hiddenCounts}>{likedCount} liked · {dislikedCount} disliked</Text>
@@ -140,18 +140,33 @@ function ActionButton({
   icon,
   label,
   glow,
+  size,
   onPress
 }: {
   color: string;
   icon: string;
   label: string;
   glow?: boolean;
+  size: 'small' | 'large';
   onPress: () => void;
 }) {
+  const large = size === 'large';
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={styles.action}>
-      <View style={[styles.actionCircle, { backgroundColor: color }, glow && { shadowColor: color, shadowOpacity: 0.75 }]}>
-        <Text style={styles.actionIcon}>{icon}</Text>
+    <Pressable accessibilityRole="button" onPress={onPress} style={[styles.action, { width: large ? 82 : 68 }]}>
+      <View
+        style={[
+          styles.actionCircle,
+          {
+            backgroundColor: `${color}cc`,
+            borderColor: `${color}ee`,
+            height: large ? 76 : 56,
+            width: large ? 76 : 56
+          },
+          glow && { shadowColor: color, shadowOpacity: 0.88, shadowRadius: 23 }
+        ]}
+      >
+        <View pointerEvents="none" style={styles.actionGlass} />
+        <Text style={[styles.actionIcon, { fontSize: large ? 38 : 28, lineHeight: large ? 42 : 32 }]}>{icon}</Text>
       </View>
       <Text style={styles.actionLabel}>{label}</Text>
     </Pressable>
@@ -166,13 +181,15 @@ const styles = StyleSheet.create({
   },
   progressWrap: {
     marginHorizontal: 15,
-    marginBottom: 158
+    marginBottom: 132
   },
   cardWrap: {
     height: 498
   },
   card: {
     alignItems: 'center',
+    backgroundColor: 'rgba(24,31,27,0.52)',
+    borderColor: 'rgba(255,255,255,0.12)',
     flex: 1,
     justifyContent: 'center',
     paddingHorizontal: 36
@@ -190,33 +207,38 @@ const styles = StyleSheet.create({
     textAlign: 'center'
   },
   actions: {
-    bottom: 30,
+    bottom: 32,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    left: 28,
+    left: 26,
     position: 'absolute',
-    right: 28
+    right: 26
   },
   action: {
-    alignItems: 'center',
-    width: 76
+    alignItems: 'center'
   },
   actionCircle: {
     alignItems: 'center',
+    borderWidth: 1,
     borderRadius: 999,
-    height: 72,
     justifyContent: 'center',
     marginBottom: 12,
     shadowOffset: { width: 0, height: 0 },
     shadowRadius: 18,
-    width: 72,
     elevation: 10
+  },
+  actionGlass: {
+    backgroundColor: 'rgba(255,255,255,0.24)',
+    borderRadius: 999,
+    height: '42%',
+    left: 9,
+    position: 'absolute',
+    right: 9,
+    top: 5
   },
   actionIcon: {
     color: '#ffffff',
-    fontSize: 34,
     fontWeight: '700',
-    lineHeight: 38
   },
   actionLabel: {
     color: '#686868',

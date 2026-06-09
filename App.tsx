@@ -51,7 +51,7 @@ export default function App() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <GradientShell>
+      <GradientShell variant={screen === 'results' ? 'plain' : 'ambient'}>
         <StatusBar style="light" />
         {screen === 'intro' ? <IntroScreen onStart={() => setScreen('swipe')} /> : null}
         {screen === 'swipe' ? (

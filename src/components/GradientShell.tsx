@@ -5,13 +5,19 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 type Props = {
   children: ReactNode;
+  variant?: 'ambient' | 'plain';
 };
 
-export function GradientShell({ children }: Props) {
+export function GradientShell({ children, variant = 'ambient' }: Props) {
   return (
-    <LinearGradient colors={['#050505', '#101112', '#070707']} style={styles.root}>
-      <View style={styles.blueGlow} />
-      <View style={styles.greenGlow} />
+    <LinearGradient colors={variant === 'plain' ? ['#000000', '#000000', '#000000'] : ['#050505', '#101112', '#070707']} style={styles.root}>
+      {variant === 'ambient' ? (
+        <>
+          <View style={styles.blueGlow} />
+          <View style={styles.greenGlow} />
+          <View style={styles.softDarkBlur} />
+        </>
+      ) : null}
       <SafeAreaView style={styles.safe}>{children}</SafeAreaView>
     </LinearGradient>
   );
@@ -41,5 +47,14 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: -160,
     width: 300
+  },
+  softDarkBlur: {
+    backgroundColor: 'rgba(0,0,0,0.22)',
+    borderRadius: 260,
+    height: 380,
+    left: 30,
+    position: 'absolute',
+    top: 250,
+    width: 380
   }
 });

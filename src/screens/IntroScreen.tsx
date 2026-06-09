@@ -42,6 +42,7 @@ const styles = StyleSheet.create({
   card: {
     alignItems: 'center',
     minHeight: 595,
+    paddingBottom: 38,
     paddingHorizontal: 30,
     paddingTop: 48
   },
@@ -90,6 +91,7 @@ const styles = StyleSheet.create({
   timing: {
     color: '#d7d7d7',
     fontSize: 14,
-    fontWeight: '500'
+    fontWeight: '500',
+    marginBottom: 8
   }
 });
