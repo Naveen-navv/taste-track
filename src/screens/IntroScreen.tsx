@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
-import { PlainGlassCard } from '../components/PlainGlassCard';
+import { GlassPanel } from '../components/GlassPanel';
 
 type Props = {
   onStart: () => void;
@@ -34,7 +34,7 @@ export function IntroScreen({ onStart }: Props) {
           ]
         }}
       >
-        <PlainGlassCard style={styles.card}>
+        <GlassPanel variant="profile" style={styles.card} intensity={30}>
           <Text style={styles.emoji}>😋</Text>
           <Text style={styles.cardTitle}>Build Your Taste Profile</Text>
           <Text style={styles.cardCopy}>Swipe right on foods you love, left on foods you don't.</Text>
@@ -43,7 +43,7 @@ export function IntroScreen({ onStart }: Props) {
             <Text style={styles.ctaText}>Start Swiping</Text>
           </Pressable>
           <Text style={styles.timing}>Takes about 2 minutes.</Text>
-        </PlainGlassCard>
+        </GlassPanel>
       </Animated.View>
     </View>
   );

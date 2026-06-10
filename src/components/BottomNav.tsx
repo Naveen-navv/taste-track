@@ -24,7 +24,6 @@ export function BottomNav({ active, onNavigate }: Props) {
           <Pressable key={tab.key} accessibilityRole="button" onPress={() => onNavigate(tab.key)} style={styles.item}>
             <View style={[styles.iconWrap, selected && styles.iconWrapActive]}>
               <TabIcon name={tab.key} active={selected} />
-              {selected ? <View style={styles.activeDot} /> : null}
             </View>
             <Text style={[styles.label, selected && styles.labelActive]}>{tab.label}</Text>
           </Pressable>
@@ -113,14 +112,6 @@ const styles = StyleSheet.create({
   },
   iconActive: {
     color: '#f4f4f4'
-  },
-  activeDot: {
-    backgroundColor: 'rgba(255,255,255,0.74)',
-    borderRadius: 999,
-    bottom: -4,
-    height: 3,
-    position: 'absolute',
-    width: 12
   },
   profileGrid: {
     flexDirection: 'row',

@@ -1,6 +1,7 @@
+import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 type Props = {
@@ -16,6 +17,14 @@ export function GradientShell({ children, variant = 'ambient' }: Props) {
           <View style={styles.blueGlow} />
           <View style={styles.greenGlow} />
           <View style={styles.softDarkBlur} />
+          <BlurView
+            experimentalBlurMethod={Platform.OS === 'android' ? 'dimezisBlurView' : undefined}
+            intensity={28}
+            pointerEvents="none"
+            style={StyleSheet.absoluteFillObject}
+            tint="dark"
+          />
+          <View pointerEvents="none" style={styles.backgroundVeil} />
         </>
       ) : null}
       <SafeAreaView style={styles.safe}>{children}</SafeAreaView>
@@ -56,5 +65,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 250,
     width: 380
+  },
+  backgroundVeil: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0,0,0,0.16)'
   }
 });

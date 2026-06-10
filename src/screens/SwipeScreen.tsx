@@ -1,7 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { Animated, PanResponder, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { GlassPanel } from '../components/GlassPanel';
-import { PlainGlassCard } from '../components/PlainGlassCard';
 import { ProgressBar } from '../components/ProgressBar';
 import type { Decision, Food } from '../types';
 
@@ -133,10 +132,10 @@ export function SwipeScreen({ foods, currentIndex, likedCount, dislikedCount, ca
           {...panResponder.panHandlers}
           style={[styles.cardWrap, cardHidden && styles.cardHidden, { transform: [{ translateX: pan.x }, { translateY: pan.y }, { rotate }] }]}
         >
-          <PlainGlassCard style={styles.card}>
+          <GlassPanel variant="profile" style={styles.card} intensity={30}>
             <Text style={styles.foodIcon}>{foodIcons[currentFood.name] ?? '🍽️'}</Text>
             <Text style={styles.statement}>{promptFor(currentFood)}</Text>
-          </PlainGlassCard>
+          </GlassPanel>
         </Animated.View>
       </View>
 
@@ -204,7 +203,7 @@ const styles = StyleSheet.create({
   },
   progressWrap: {
     marginHorizontal: 15,
-    marginBottom: 34
+    marginBottom: 48
   },
   cardStage: {
     alignSelf: 'stretch',
