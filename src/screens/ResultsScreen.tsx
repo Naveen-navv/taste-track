@@ -65,9 +65,10 @@ export function ResultsScreen({ choices, onRestart }: Props) {
           <View style={styles.verticalDivider} />
           <Highlight icon="🍇" label="Fruit-Lover" />
         </View>
+        <PagerDots count={2} />
       </GlassPanel>
 
-      {sections.map((section) => (
+      {sections.map((section, index) => (
         <GlassPanel key={section.title} style={[styles.detailCard, section.style]} intensity={32}>
           <Text style={styles.cardTitle}>{section.title}</Text>
           <Text style={styles.cardSubtitle}>{section.subtitle}</Text>
@@ -76,6 +77,7 @@ export function ResultsScreen({ choices, onRestart }: Props) {
               <ResultRow key={`${section.title}-${row.label}-${index}`} {...row} />
             ))}
           </View>
+          {index === 1 ? <PagerDots count={4} /> : null}
         </GlassPanel>
       ))}
 
@@ -105,6 +107,16 @@ function ResultRow({ color, icon, label }: { color: string; icon: string; label:
         <Text style={styles.rowIconText}>{icon}</Text>
       </View>
       <Text style={styles.rowLabel}>{label}</Text>
+    </View>
+  );
+}
+
+function PagerDots({ count }: { count: number }) {
+  return (
+    <View style={styles.dots}>
+      {Array.from({ length: count }).map((_, index) => (
+        <View key={index} style={[styles.dot, index === 0 && styles.dotActive]} />
+      ))}
     </View>
   );
 }
@@ -235,6 +247,22 @@ const styles = StyleSheet.create({
     color: '#f2f2f2',
     fontSize: 17,
     fontWeight: '500'
+  },
+  dots: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 8,
+    justifyContent: 'center',
+    marginTop: 16
+  },
+  dot: {
+    backgroundColor: '#6f6f6f',
+    borderRadius: 999,
+    height: 8,
+    width: 8
+  },
+  dotActive: {
+    backgroundColor: '#ffffff'
   },
   retake: {
     alignItems: 'center',

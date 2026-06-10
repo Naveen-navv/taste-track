@@ -4,6 +4,10 @@ import { GlassPanel } from '../components/GlassPanel';
 import { ProgressBar } from '../components/ProgressBar';
 import type { Decision, Food } from '../types';
 
+const HEART_SYMBOL = String.fromCharCode(9829);
+const STAR_SYMBOL = String.fromCharCode(9733);
+const CLOSE_SYMBOL = String.fromCharCode(215);
+
 type Props = {
   foods: Food[];
   currentIndex: number;
@@ -124,10 +128,10 @@ export function SwipeScreen({ foods, currentIndex, likedCount, dislikedCount, on
       </Animated.View>
 
       <View style={styles.actions}>
-        <ActionButton color="#ff1010" label="Swipe Left" icon="×" size="large" onPress={() => choose('disliked')} glow />
+        <ActionButton color="#ff1010" label="Swipe Left" icon={CLOSE_SYMBOL} size="large" onPress={() => choose('disliked')} glow />
         <ActionButton color="#8b8b8b" label="Not Sure" icon="?" size="small" onPress={() => choose('unsure')} />
-        <ActionButton color="#6f6cff" label="Super Like" icon="★" size="small" onPress={() => choose('superLiked')} />
-        <ActionButton color="#00c90d" label="Swipe Right" icon="♥" size="large" onPress={() => choose('liked')} glow />
+        <ActionButton color="#6f6cff" label="Super Like" icon={STAR_SYMBOL} size="small" onPress={() => choose('superLiked')} />
+        <ActionButton color="#00c90d" label="Swipe Right" icon={HEART_SYMBOL} size="large" onPress={() => choose('liked')} glow />
       </View>
 
       <Text style={styles.hiddenCounts}>{likedCount} liked · {dislikedCount} disliked</Text>
@@ -152,7 +156,7 @@ function ActionButton({
 }) {
   const large = size === 'large';
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={[styles.action, { width: large ? 82 : 68 }]}>
+    <Pressable accessibilityRole="button" onPress={onPress} style={[styles.action, { marginTop: large ? 0 : 18, width: large ? 82 : 68 }]}>
       <View
         style={[
           styles.actionCircle,
@@ -181,7 +185,7 @@ const styles = StyleSheet.create({
   },
   progressWrap: {
     marginHorizontal: 15,
-    marginBottom: 132
+    marginBottom: 110
   },
   cardWrap: {
     height: 498
