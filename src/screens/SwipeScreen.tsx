@@ -188,8 +188,6 @@ const styles = StyleSheet.create({
   },
   card: {
     alignItems: 'center',
-    backgroundColor: 'rgba(18,28,23,0.24)',
-    borderColor: 'rgba(255,255,255,0.07)',
     flex: 1,
     justifyContent: 'center',
     paddingHorizontal: 36

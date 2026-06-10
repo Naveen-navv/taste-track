@@ -10,17 +10,11 @@ type Props = {
 
 export function GlassPanel({ children, style, intensity = 24 }: Props) {
   if (Platform.OS === 'android') {
-    return (
-      <View style={[styles.androidGlass, style]}>
-        <View pointerEvents="none" style={styles.softWash} />
-        {children}
-      </View>
-    );
+    return <View style={[styles.androidGlass, style]}>{children}</View>;
   }
 
   return (
     <BlurView intensity={intensity} tint="dark" style={[styles.glass, style]}>
-      <View pointerEvents="none" style={styles.softWash} />
       {children}
     </BlurView>
   );
@@ -28,30 +22,22 @@ export function GlassPanel({ children, style, intensity = 24 }: Props) {
 
 const styles = StyleSheet.create({
   glass: {
-    backgroundColor: 'rgba(38,38,38,0.5)',
-    borderColor: 'rgba(255,255,255,0.1)',
+    backgroundColor: 'rgba(34,34,34,0.38)',
+    borderColor: 'rgba(255,255,255,0.065)',
     borderRadius: 34,
     borderWidth: 1,
     overflow: 'hidden'
   },
   androidGlass: {
-    backgroundColor: 'rgba(42,42,42,0.5)',
-    borderColor: 'rgba(255,255,255,0.09)',
+    backgroundColor: 'rgba(34,34,34,0.36)',
+    borderColor: 'rgba(255,255,255,0.055)',
     borderRadius: 34,
     borderWidth: 1,
     overflow: 'hidden',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 16 },
-    shadowOpacity: 0.28,
-    shadowRadius: 26,
-    elevation: 10
-  },
-  softWash: {
-    backgroundColor: 'rgba(255,255,255,0.018)',
-    bottom: 1,
-    left: 1,
-    position: 'absolute',
-    right: 1,
-    top: 1
+    shadowOpacity: 0.24,
+    shadowRadius: 24,
+    elevation: 8
   }
 });
