@@ -203,7 +203,7 @@ const styles = StyleSheet.create({
   },
   progressWrap: {
     marginHorizontal: 15,
-    marginBottom: 48
+    marginBottom: 62
   },
   cardStage: {
     alignSelf: 'stretch',

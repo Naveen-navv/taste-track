@@ -1,4 +1,5 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { NativeScrollEvent, NativeSyntheticEvent, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { GlassPanel } from '../components/GlassPanel';
 import type { TasteChoice } from '../types';
 import { summarizeTaste } from '../utils/profile';
@@ -19,12 +20,32 @@ const goalItems = ['Active', 'Gym-Goer', 'Walks a lot', 'PCOS & GI Diet'];
 const favoriteCuisines = ['Italian', 'Indian', 'Mexican', 'Lebanese'];
 
 export function ResultsScreen({ choices, onRestart }: Props) {
+  const { width } = useWindowDimensions();
+  const [highlightPage, setHighlightPage] = useState(0);
   const summary = summarizeTaste(choices);
   const lovedFoods = summary.liked.length ? summary.liked.slice(0, 9).map(({ food }) => food.name) : ['Spinach', 'Kale', 'Avocado', 'Quinoa'];
   const hatedFoods = summary.disliked.length ? summary.disliked.slice(0, 9).map(({ food }) => food.name) : ['Spinach', 'Kale', 'Avocado', 'Quinoa'];
   const topCuisine = summary.topTags.includes('italian') ? 'Italian Food' : 'Italian Food';
   const unsureCount = choices.filter((choice) => choice.decision === 'unsure').length;
   const superLikeCount = choices.filter((choice) => choice.decision === 'superLiked').length;
+  const highlightPageWidth = Math.max(220, width - 116);
+  const highlightPages = [
+    [
+      { icon: '🥩', label: summary.strongestCategory === 'vegetable' ? 'Plant-Forward' : 'Carnivore' },
+      { icon: '🇮🇹', label: topCuisine },
+      { icon: '🍇', label: 'Fruit-Lover' }
+    ],
+    [
+      { icon: '⚡', label: 'High-Energy' },
+      { icon: '🥗', label: 'Fresh Picks' },
+      { icon: '🌶', label: 'Bold Flavors' }
+    ]
+  ];
+
+  const handleHighlightScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const nextPage = Math.round(event.nativeEvent.contentOffset.x / highlightPageWidth);
+    setHighlightPage(Math.max(0, Math.min(highlightPages.length - 1, nextPage)));
+  };
 
   const sections: ResultSection[] = [
     {
@@ -67,14 +88,26 @@ export function ResultsScreen({ choices, onRestart }: Props) {
 
       <Text style={styles.sectionLabel}>Key Highlights:</Text>
       <GlassPanel variant="profile" style={styles.highlightCard} intensity={32}>
-        <View style={styles.highlightRow}>
-          <Highlight icon="🥩" label={summary.strongestCategory === 'vegetable' ? 'Plant-Forward' : 'Carnivore'} />
-          <View style={styles.verticalDivider} />
-          <Highlight icon="🇮🇹" label={topCuisine} />
-          <View style={styles.verticalDivider} />
-          <Highlight icon="🍇" label="Fruit-Lover" />
-        </View>
-        <PagerDots count={2} />
+        <ScrollView
+          horizontal
+          onMomentumScrollEnd={handleHighlightScroll}
+          pagingEnabled
+          scrollEventThrottle={16}
+          showsHorizontalScrollIndicator={false}
+          style={styles.highlightPager}
+        >
+          {highlightPages.map((page, pageIndex) => (
+            <View key={pageIndex} style={[styles.highlightRow, { width: highlightPageWidth }]}>
+              {page.map((item, index) => (
+                <View key={item.label} style={styles.highlightSlot}>
+                  <Highlight icon={item.icon} label={item.label} />
+                  {index < page.length - 1 ? <View style={styles.verticalDivider} /> : null}
+                </View>
+              ))}
+            </View>
+          ))}
+        </ScrollView>
+        <PagerDots count={highlightPages.length} activeIndex={highlightPage} />
       </GlassPanel>
 
       {sections.map((section, index) => (
@@ -129,11 +162,11 @@ function SummaryMetric({ color, label, value }: { color: string; label: string; 
   );
 }
 
-function PagerDots({ count }: { count: number }) {
+function PagerDots({ count, activeIndex = 0 }: { count: number; activeIndex?: number }) {
   return (
     <View style={styles.dots}>
       {Array.from({ length: count }).map((_, index) => (
-        <View key={index} style={[styles.dot, index === 0 && styles.dotActive]} />
+        <View key={index} style={[styles.dot, index === activeIndex && styles.dotActive]} />
       ))}
     </View>
   );
@@ -204,10 +237,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 38
   },
+  highlightPager: {
+    flexGrow: 0
+  },
   highlightRow: {
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between'
+  },
+  highlightSlot: {
+    alignItems: 'center',
+    flex: 1,
+    flexDirection: 'row'
   },
   highlight: {
     alignItems: 'center',
