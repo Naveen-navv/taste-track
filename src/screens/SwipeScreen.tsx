@@ -1,11 +1,10 @@
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { Ionicons } from '@expo/vector-icons';
 import { Animated, PanResponder, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { GlassPanel } from '../components/GlassPanel';
 import { ProgressBar } from '../components/ProgressBar';
 import type { Decision, Food } from '../types';
 
-const HEART_SYMBOL = String.fromCharCode(9829);
-const STAR_SYMBOL = String.fromCharCode(9733);
 const CLOSE_SYMBOL = String.fromCharCode(215);
 
 type Props = {
@@ -59,6 +58,7 @@ function promptFor(food: Food) {
 export function SwipeScreen({ foods, currentIndex, likedCount, dislikedCount, canUndo, onChoose, onUndo }: Props) {
   const { height } = useWindowDimensions();
   const pan = useRef(new Animated.ValueXY()).current;
+  const [cardHidden, setCardHidden] = useState(false);
   const currentFood = foods[currentIndex];
   const progress = currentIndex / foods.length;
   const compact = height < 760;
@@ -101,8 +101,12 @@ export function SwipeScreen({ foods, currentIndex, likedCount, dislikedCount, ca
       toValue: { x: decision === 'unsure' ? 0 : direction, y: decision === 'unsure' ? -40 : 18 },
       useNativeDriver: true
     }).start(() => {
-      pan.setValue({ x: 0, y: 0 });
+      setCardHidden(true);
       onChoose(decision);
+      requestAnimationFrame(() => {
+        pan.setValue({ x: 0, y: 0 });
+        setCardHidden(false);
+      });
     });
   };
 
@@ -123,10 +127,9 @@ export function SwipeScreen({ foods, currentIndex, likedCount, dislikedCount, ca
       </View>
 
       <View style={[styles.cardStage, { height: cardHeight }]}>
-        {foods[currentIndex + 1] ? <View pointerEvents="none" style={styles.backCard} /> : null}
         <Animated.View
           {...panResponder.panHandlers}
-          style={[styles.cardWrap, { transform: [{ translateX: pan.x }, { translateY: pan.y }, { rotate }] }]}
+          style={[styles.cardWrap, cardHidden && styles.cardHidden, { transform: [{ translateX: pan.x }, { translateY: pan.y }, { rotate }] }]}
         >
           <GlassPanel style={styles.card} intensity={30}>
             <Text style={styles.foodIcon}>{foodIcons[currentFood.name] ?? '🍽️'}</Text>
@@ -138,8 +141,8 @@ export function SwipeScreen({ foods, currentIndex, likedCount, dislikedCount, ca
       <View style={styles.actions}>
         <ActionButton color="#ff1010" label="Swipe Left" icon={CLOSE_SYMBOL} size="large" onPress={() => choose('disliked')} glow />
         <ActionButton color="#8b8b8b" label="Not Sure" icon="?" size="small" onPress={() => choose('unsure')} />
-        <ActionButton color="#6f6cff" label="Super Like" icon={STAR_SYMBOL} size="small" onPress={() => choose('superLiked')} />
-        <ActionButton color="#00c90d" label="Swipe Right" icon={HEART_SYMBOL} size="large" onPress={() => choose('liked')} glow />
+        <ActionButton color="#6f6cff" label="Super Like" iconName="star" size="small" onPress={() => choose('superLiked')} />
+        <ActionButton color="#00c90d" label="Swipe Right" iconName="heart" size="large" onPress={() => choose('liked')} glow />
       </View>
 
       {canUndo ? (
@@ -156,13 +159,15 @@ export function SwipeScreen({ foods, currentIndex, likedCount, dislikedCount, ca
 function ActionButton({
   color,
   icon,
+  iconName,
   label,
   glow,
   size,
   onPress
 }: {
   color: string;
-  icon: string;
+  icon?: string;
+  iconName?: keyof typeof Ionicons.glyphMap;
   label: string;
   glow?: boolean;
   size: 'small' | 'large';
@@ -183,7 +188,11 @@ function ActionButton({
           glow && { shadowColor: color, shadowOpacity: 0.88, shadowRadius: 23 }
         ]}
       >
-        <Text style={[styles.actionIcon, { fontSize: large ? 38 : 28, lineHeight: large ? 42 : 32 }]}>{icon}</Text>
+        {iconName ? (
+          <Ionicons name={iconName} size={large ? 34 : 26} color="#ffffff" />
+        ) : (
+          <Text style={[styles.actionIcon, { fontSize: large ? 38 : 28, lineHeight: large ? 42 : 32 }]}>{icon}</Text>
+        )}
       </View>
       <Text style={styles.actionLabel}>{label}</Text>
     </Pressable>
@@ -204,23 +213,16 @@ const styles = StyleSheet.create({
   cardStage: {
     alignSelf: 'stretch'
   },
-  backCard: {
-    backgroundColor: 'rgba(255,255,255,0.045)',
-    borderColor: 'rgba(255,255,255,0.045)',
-    borderRadius: 34,
-    borderWidth: 1,
-    bottom: -12,
-    left: 18,
-    position: 'absolute',
-    right: 18,
-    top: 20,
-    transform: [{ scale: 0.96 }]
-  },
   cardWrap: {
     flex: 1
   },
+  cardHidden: {
+    opacity: 0
+  },
   card: {
     alignItems: 'center',
+    backgroundColor: 'rgba(42,42,42,0.34)',
+    borderColor: 'rgba(255,255,255,0.08)',
     flex: 1,
     justifyContent: 'center',
     paddingHorizontal: 36

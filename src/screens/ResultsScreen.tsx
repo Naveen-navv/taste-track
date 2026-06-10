@@ -239,13 +239,10 @@ const styles = StyleSheet.create({
     paddingBottom: 22
   },
   listCard: {
-    minHeight: 294
   },
   foodsCard: {
-    minHeight: 560
   },
   cuisineCard: {
-    minHeight: 360
   },
   cardTitle: {
     color: '#ababab',

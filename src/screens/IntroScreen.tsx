@@ -67,6 +67,8 @@ const styles = StyleSheet.create({
   },
   card: {
     alignItems: 'center',
+    backgroundColor: 'rgba(42,42,42,0.34)',
+    borderColor: 'rgba(255,255,255,0.08)',
     minHeight: 595,
     paddingBottom: 38,
     paddingHorizontal: 30,
