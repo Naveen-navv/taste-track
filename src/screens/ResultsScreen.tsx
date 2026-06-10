@@ -28,7 +28,7 @@ export function ResultsScreen({ choices, onRestart }: Props) {
   const topCuisine = summary.topTags.includes('italian') ? 'Italian Food' : 'Italian Food';
   const unsureCount = choices.filter((choice) => choice.decision === 'unsure').length;
   const superLikeCount = choices.filter((choice) => choice.decision === 'superLiked').length;
-  const highlightPageWidth = Math.max(220, width - 116);
+  const highlightPageWidth = Math.max(260, width - 40);
   const highlightPages = [
     [
       { icon: '🥩', label: summary.strongestCategory === 'vegetable' ? 'Plant-Forward' : 'Carnivore' },
@@ -36,7 +36,7 @@ export function ResultsScreen({ choices, onRestart }: Props) {
       { icon: '🍇', label: 'Fruit-Lover' }
     ],
     [
-      { icon: '⚡', label: 'High-Energy' },
+      { icon: '⚡', label: 'High-Carb' },
       { icon: '🥗', label: 'Fresh Picks' },
       { icon: '🌶', label: 'Bold Flavors' }
     ]
@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.08)',
     height: 160,
     justifyContent: 'center',
-    paddingHorizontal: 38
+    paddingHorizontal: 0
   },
   highlightPager: {
     flexGrow: 0
@@ -243,6 +243,7 @@ const styles = StyleSheet.create({
   highlightRow: {
     alignItems: 'center',
     flexDirection: 'row',
+    gap: 10,
     justifyContent: 'space-between'
   },
   highlightSlot: {
