@@ -58,7 +58,7 @@ export function ResultsScreen({ choices, onRestart }: Props) {
       <Text style={styles.title}>Your Taste Profile</Text>
       <Text style={styles.subtitle}>Tailored to your unique needs. We'll use this for recommendations and meals plans</Text>
 
-      <GlassPanel style={styles.summaryCard} intensity={28}>
+      <GlassPanel variant="profile" style={styles.summaryCard} intensity={28}>
         <SummaryMetric label="Liked" value={summary.liked.length} color="#4ADE80" />
         <SummaryMetric label="Disliked" value={summary.disliked.length} color="#ff6565" />
         <SummaryMetric label="Not Sure" value={unsureCount} color="#a7a7a7" />
@@ -66,7 +66,7 @@ export function ResultsScreen({ choices, onRestart }: Props) {
       </GlassPanel>
 
       <Text style={styles.sectionLabel}>Key Highlights:</Text>
-      <GlassPanel style={styles.highlightCard} intensity={32}>
+      <GlassPanel variant="profile" style={styles.highlightCard} intensity={32}>
         <View style={styles.highlightRow}>
           <Highlight icon="🥩" label={summary.strongestCategory === 'vegetable' ? 'Plant-Forward' : 'Carnivore'} />
           <View style={styles.verticalDivider} />
@@ -78,7 +78,7 @@ export function ResultsScreen({ choices, onRestart }: Props) {
       </GlassPanel>
 
       {sections.map((section, index) => (
-        <GlassPanel key={section.title} style={[styles.detailCard, section.style]} intensity={32}>
+        <GlassPanel key={section.title} variant="profile" style={[styles.detailCard, section.style]} intensity={32}>
           <Text style={styles.cardTitle}>{section.title}</Text>
           <Text style={styles.cardSubtitle}>{section.subtitle}</Text>
           <View style={styles.itemList}>

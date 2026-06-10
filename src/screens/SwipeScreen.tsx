@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { Animated, PanResponder, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { GlassPanel } from '../components/GlassPanel';
+import { PlainGlassCard } from '../components/PlainGlassCard';
 import { ProgressBar } from '../components/ProgressBar';
 import type { Decision, Food } from '../types';
 
@@ -63,7 +64,7 @@ export function SwipeScreen({ foods, currentIndex, likedCount, dislikedCount, ca
   const currentFood = foods[currentIndex];
   const progress = currentIndex / foods.length;
   const compact = height < 760;
-  const cardHeight = compact ? Math.max(300, height - 392) : 498;
+  const cardHeight = compact ? Math.max(260, height - 470) : 430;
 
   const rotate = pan.x.interpolate({
     inputRange: [-220, 0, 220],
@@ -132,10 +133,10 @@ export function SwipeScreen({ foods, currentIndex, likedCount, dislikedCount, ca
           {...panResponder.panHandlers}
           style={[styles.cardWrap, cardHidden && styles.cardHidden, { transform: [{ translateX: pan.x }, { translateY: pan.y }, { rotate }] }]}
         >
-          <GlassPanel style={styles.card} intensity={30}>
+          <PlainGlassCard style={styles.card}>
             <Text style={styles.foodIcon}>{foodIcons[currentFood.name] ?? '🍽️'}</Text>
             <Text style={styles.statement}>{promptFor(currentFood)}</Text>
-          </GlassPanel>
+          </PlainGlassCard>
         </Animated.View>
       </View>
 
@@ -203,10 +204,11 @@ const styles = StyleSheet.create({
   },
   progressWrap: {
     marginHorizontal: 15,
-    marginBottom: 82
+    marginBottom: 34
   },
   cardStage: {
-    alignSelf: 'stretch'
+    alignSelf: 'stretch',
+    paddingHorizontal: 8
   },
   cardWrap: {
     flex: 1
@@ -216,8 +218,6 @@ const styles = StyleSheet.create({
   },
   card: {
     alignItems: 'center',
-    backgroundColor: 'rgba(42,42,42,0.34)',
-    borderColor: 'rgba(255,255,255,0.08)',
     flex: 1,
     justifyContent: 'center',
     paddingHorizontal: 36
