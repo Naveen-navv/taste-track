@@ -1,11 +1,12 @@
 import { useMemo, useRef, useState } from 'react';
-import { Ionicons } from '@expo/vector-icons';
 import { Animated, PanResponder, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { GlassPanel } from '../components/GlassPanel';
 import { ProgressBar } from '../components/ProgressBar';
 import type { Decision, Food } from '../types';
 
 const CLOSE_SYMBOL = String.fromCharCode(215);
+const HEART_TEXT_SYMBOL = '\u2665\ufe0e';
+const STAR_TEXT_SYMBOL = '\u2605\ufe0e';
 
 type Props = {
   foods: Food[];
@@ -141,8 +142,8 @@ export function SwipeScreen({ foods, currentIndex, likedCount, dislikedCount, ca
       <View style={styles.actions}>
         <ActionButton color="#ff1010" label="Swipe Left" icon={CLOSE_SYMBOL} size="large" onPress={() => choose('disliked')} glow />
         <ActionButton color="#8b8b8b" label="Not Sure" icon="?" size="small" onPress={() => choose('unsure')} />
-        <ActionButton color="#6f6cff" label="Super Like" iconName="star" size="small" onPress={() => choose('superLiked')} />
-        <ActionButton color="#00c90d" label="Swipe Right" iconName="heart" size="large" onPress={() => choose('liked')} glow />
+        <ActionButton color="#6f6cff" label="Super Like" icon={STAR_TEXT_SYMBOL} size="small" onPress={() => choose('superLiked')} />
+        <ActionButton color="#00c90d" label="Swipe Right" icon={HEART_TEXT_SYMBOL} size="large" onPress={() => choose('liked')} glow />
       </View>
 
       {canUndo ? (
@@ -159,15 +160,13 @@ export function SwipeScreen({ foods, currentIndex, likedCount, dislikedCount, ca
 function ActionButton({
   color,
   icon,
-  iconName,
   label,
   glow,
   size,
   onPress
 }: {
   color: string;
-  icon?: string;
-  iconName?: keyof typeof Ionicons.glyphMap;
+  icon: string;
   label: string;
   glow?: boolean;
   size: 'small' | 'large';
@@ -188,11 +187,7 @@ function ActionButton({
           glow && { shadowColor: color, shadowOpacity: 0.88, shadowRadius: 23 }
         ]}
       >
-        {iconName ? (
-          <Ionicons name={iconName} size={large ? 34 : 26} color="#ffffff" />
-        ) : (
-          <Text style={[styles.actionIcon, { fontSize: large ? 38 : 28, lineHeight: large ? 42 : 32 }]}>{icon}</Text>
-        )}
+        <Text style={[styles.actionIcon, { fontSize: large ? 38 : 28, lineHeight: large ? 42 : 32 }]}>{icon}</Text>
       </View>
       <Text style={styles.actionLabel}>{label}</Text>
     </Pressable>
