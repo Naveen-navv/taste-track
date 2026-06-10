@@ -169,7 +169,6 @@ function ActionButton({
           glow && { shadowColor: color, shadowOpacity: 0.88, shadowRadius: 23 }
         ]}
       >
-        <View pointerEvents="none" style={styles.actionGlass} />
         <Text style={[styles.actionIcon, { fontSize: large ? 38 : 28, lineHeight: large ? 42 : 32 }]}>{icon}</Text>
       </View>
       <Text style={styles.actionLabel}>{label}</Text>
@@ -228,15 +227,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 0 },
     shadowRadius: 18,
     elevation: 10
-  },
-  actionGlass: {
-    backgroundColor: 'rgba(255,255,255,0.24)',
-    borderRadius: 999,
-    height: '42%',
-    left: 9,
-    position: 'absolute',
-    right: 9,
-    top: 5
   },
   actionIcon: {
     color: '#ffffff',
