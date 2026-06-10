@@ -53,7 +53,7 @@ function promptFor(food: Food) {
 export function SwipeScreen({ foods, currentIndex, likedCount, dislikedCount, onChoose }: Props) {
   const pan = useRef(new Animated.ValueXY()).current;
   const currentFood = foods[currentIndex];
-  const progress = Math.max(0.22, currentIndex / foods.length);
+  const progress = currentIndex / foods.length;
 
   const rotate = pan.x.interpolate({
     inputRange: [-220, 0, 220],
