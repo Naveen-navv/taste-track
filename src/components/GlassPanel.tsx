@@ -1,4 +1,5 @@
 import { BlurView } from 'expo-blur';
+import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
 import { Platform, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 
@@ -10,7 +11,19 @@ type Props = {
 
 export function GlassPanel({ children, style, intensity = 24 }: Props) {
   if (Platform.OS === 'android') {
-    return <View style={[styles.androidGlass, style]}>{children}</View>;
+    return (
+      <View style={[styles.androidGlass, style]}>
+        <LinearGradient
+          colors={['rgba(255,255,255,0.06)', 'rgba(255,255,255,0.012)', 'rgba(255,255,255,0.03)']}
+          locations={[0, 0.5, 1]}
+          start={{ x: 0.15, y: 0 }}
+          end={{ x: 0.85, y: 1 }}
+          style={StyleSheet.absoluteFillObject}
+        />
+        <View style={styles.topEdge} />
+        {children}
+      </View>
+    );
   }
 
   return (
@@ -29,15 +42,19 @@ const styles = StyleSheet.create({
     overflow: 'hidden'
   },
   androidGlass: {
-    backgroundColor: 'rgba(34,34,34,0.36)',
-    borderColor: 'rgba(255,255,255,0.055)',
+    backgroundColor: 'rgba(20,22,24,0.74)',
+    borderColor: 'rgba(255,255,255,0.045)',
     borderRadius: 34,
-    borderWidth: 1,
+    borderWidth: 0.5,
     overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 16 },
-    shadowOpacity: 0.24,
-    shadowRadius: 24,
-    elevation: 8
+    elevation: 4
+  },
+  topEdge: {
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    height: 0.5,
+    left: 24,
+    position: 'absolute',
+    right: 24,
+    top: 0
   }
 });

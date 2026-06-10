@@ -23,6 +23,8 @@ export function ResultsScreen({ choices, onRestart }: Props) {
   const lovedFoods = summary.liked.length ? summary.liked.slice(0, 9).map(({ food }) => food.name) : ['Spinach', 'Kale', 'Avocado', 'Quinoa'];
   const hatedFoods = summary.disliked.length ? summary.disliked.slice(0, 9).map(({ food }) => food.name) : ['Spinach', 'Kale', 'Avocado', 'Quinoa'];
   const topCuisine = summary.topTags.includes('italian') ? 'Italian Food' : 'Italian Food';
+  const unsureCount = choices.filter((choice) => choice.decision === 'unsure').length;
+  const superLikeCount = choices.filter((choice) => choice.decision === 'superLiked').length;
 
   const sections: ResultSection[] = [
     {
@@ -55,6 +57,13 @@ export function ResultsScreen({ choices, onRestart }: Props) {
     <ScrollView style={styles.scroll} contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
       <Text style={styles.title}>Your Taste Profile</Text>
       <Text style={styles.subtitle}>Tailored to your unique needs. We'll use this for recommendations and meals plans</Text>
+
+      <GlassPanel style={styles.summaryCard} intensity={28}>
+        <SummaryMetric label="Liked" value={summary.liked.length} color="#4ADE80" />
+        <SummaryMetric label="Disliked" value={summary.disliked.length} color="#ff6565" />
+        <SummaryMetric label="Not Sure" value={unsureCount} color="#a7a7a7" />
+        <SummaryMetric label="Super" value={superLikeCount} color="#8f89ff" />
+      </GlassPanel>
 
       <Text style={styles.sectionLabel}>Key Highlights:</Text>
       <GlassPanel style={styles.highlightCard} intensity={32}>
@@ -111,6 +120,15 @@ function ResultRow({ color, icon, label }: { color: string; icon: string; label:
   );
 }
 
+function SummaryMetric({ color, label, value }: { color: string; label: string; value: number }) {
+  return (
+    <View style={styles.metric}>
+      <Text style={[styles.metricValue, { color }]}>{value}</Text>
+      <Text style={styles.metricLabel}>{label}</Text>
+    </View>
+  );
+}
+
 function PagerDots({ count }: { count: number }) {
   return (
     <View style={styles.dots}>
@@ -128,7 +146,7 @@ const styles = StyleSheet.create({
   container: {
     paddingHorizontal: 20,
     paddingTop: 44,
-    paddingBottom: 36
+    paddingBottom: 124
   },
   title: {
     color: '#ffffff',
@@ -153,7 +171,31 @@ const styles = StyleSheet.create({
     fontWeight: '900',
     marginHorizontal: 13,
     marginBottom: 28,
-    marginTop: 48
+    marginTop: 34
+  },
+  summaryCard: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(42,42,42,0.32)',
+    borderColor: 'rgba(255,255,255,0.08)',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: 24,
+    paddingHorizontal: 18,
+    paddingVertical: 16
+  },
+  metric: {
+    alignItems: 'center',
+    flex: 1
+  },
+  metricValue: {
+    fontSize: 23,
+    fontWeight: '900'
+  },
+  metricLabel: {
+    color: '#9e9e9e',
+    fontSize: 11,
+    fontWeight: '800',
+    marginTop: 4
   },
   highlightCard: {
     backgroundColor: 'rgba(38,38,38,0.34)',

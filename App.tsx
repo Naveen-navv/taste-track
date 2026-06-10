@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { BottomNav } from './src/components/BottomNav';
 import { GradientShell } from './src/components/GradientShell';
 import data from './src/data/foods.json';
 import { IntroScreen } from './src/screens/IntroScreen';
@@ -49,6 +50,17 @@ export default function App() {
     setScreen('swipe');
   };
 
+  const undoLastChoice = () => {
+    setChoices((previous) => {
+      if (!previous.length) {
+        return previous;
+      }
+      setCurrentIndex((index) => Math.max(0, index - 1));
+      return previous.slice(0, -1);
+    });
+    setScreen('swipe');
+  };
+
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <GradientShell variant={screen === 'results' ? 'plain' : 'ambient'}>
@@ -60,10 +72,13 @@ export default function App() {
             currentIndex={currentIndex}
             likedCount={likedCount}
             dislikedCount={dislikedCount}
+            canUndo={choices.length > 0}
             onChoose={handleChoice}
+            onUndo={undoLastChoice}
           />
         ) : null}
         {screen === 'results' ? <ResultsScreen choices={choices} onRestart={restart} /> : null}
+        <BottomNav active={screen} onNavigate={setScreen} />
       </GradientShell>
     </GestureHandlerRootView>
   );

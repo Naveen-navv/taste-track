@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { GlassPanel } from '../components/GlassPanel';
 
 type Props = {
@@ -6,20 +7,44 @@ type Props = {
 };
 
 export function IntroScreen({ onStart }: Props) {
+  const introAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.timing(introAnim, {
+      duration: 420,
+      toValue: 1,
+      useNativeDriver: true
+    }).start();
+  }, [introAnim]);
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Design Your Food Plan</Text>
 
-      <GlassPanel style={styles.card} intensity={30}>
-        <Text style={styles.emoji}>😋</Text>
-        <Text style={styles.cardTitle}>Build Your Taste Profile</Text>
-        <Text style={styles.cardCopy}>Swipe right on foods you love, left on foods you don't.</Text>
-        <Text style={styles.helper}>This helps us recommend meals you'll love eating.</Text>
-        <Pressable accessibilityRole="button" onPress={onStart} style={styles.cta}>
-          <Text style={styles.ctaText}>Start Swiping</Text>
-        </Pressable>
-        <Text style={styles.timing}>Takes about 2 minutes.</Text>
-      </GlassPanel>
+      <Animated.View
+        style={{
+          opacity: introAnim,
+          transform: [
+            {
+              translateY: introAnim.interpolate({
+                inputRange: [0, 1],
+                outputRange: [16, 0]
+              })
+            }
+          ]
+        }}
+      >
+        <GlassPanel style={styles.card} intensity={30}>
+          <Text style={styles.emoji}>😋</Text>
+          <Text style={styles.cardTitle}>Build Your Taste Profile</Text>
+          <Text style={styles.cardCopy}>Swipe right on foods you love, left on foods you don't.</Text>
+          <Text style={styles.helper}>This helps us recommend meals you'll love eating.</Text>
+          <Pressable accessibilityRole="button" onPress={onStart} style={styles.cta}>
+            <Text style={styles.ctaText}>Start Swiping</Text>
+          </Pressable>
+          <Text style={styles.timing}>Takes about 2 minutes.</Text>
+        </GlassPanel>
+      </Animated.View>
     </View>
   );
 }
@@ -29,7 +54,8 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     paddingHorizontal: 20,
-    paddingVertical: 48
+    paddingTop: 48,
+    paddingBottom: 118
   },
   title: {
     color: '#f6f6f6',

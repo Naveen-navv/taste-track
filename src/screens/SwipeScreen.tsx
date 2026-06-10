@@ -1,5 +1,5 @@
 import { useMemo, useRef } from 'react';
-import { Animated, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, PanResponder, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { GlassPanel } from '../components/GlassPanel';
 import { ProgressBar } from '../components/ProgressBar';
 import type { Decision, Food } from '../types';
@@ -13,7 +13,9 @@ type Props = {
   currentIndex: number;
   likedCount: number;
   dislikedCount: number;
+  canUndo: boolean;
   onChoose: (decision: Decision) => void;
+  onUndo: () => void;
 };
 
 const foodIcons: Record<string, string> = {
@@ -54,10 +56,13 @@ function promptFor(food: Food) {
   return `I love eating ${plural}`;
 }
 
-export function SwipeScreen({ foods, currentIndex, likedCount, dislikedCount, onChoose }: Props) {
+export function SwipeScreen({ foods, currentIndex, likedCount, dislikedCount, canUndo, onChoose, onUndo }: Props) {
+  const { height } = useWindowDimensions();
   const pan = useRef(new Animated.ValueXY()).current;
   const currentFood = foods[currentIndex];
   const progress = currentIndex / foods.length;
+  const compact = height < 760;
+  const cardHeight = compact ? Math.max(300, height - 392) : 498;
 
   const rotate = pan.x.interpolate({
     inputRange: [-220, 0, 220],
@@ -117,15 +122,18 @@ export function SwipeScreen({ foods, currentIndex, likedCount, dislikedCount, on
         <ProgressBar value={progress} />
       </View>
 
-      <Animated.View
-        {...panResponder.panHandlers}
-        style={[styles.cardWrap, { transform: [{ translateX: pan.x }, { translateY: pan.y }, { rotate }] }]}
-      >
-        <GlassPanel style={styles.card} intensity={30}>
-          <Text style={styles.foodIcon}>{foodIcons[currentFood.name] ?? '🍽️'}</Text>
-          <Text style={styles.statement}>{promptFor(currentFood)}</Text>
-        </GlassPanel>
-      </Animated.View>
+      <View style={[styles.cardStage, { height: cardHeight }]}>
+        {foods[currentIndex + 1] ? <View pointerEvents="none" style={styles.backCard} /> : null}
+        <Animated.View
+          {...panResponder.panHandlers}
+          style={[styles.cardWrap, { transform: [{ translateX: pan.x }, { translateY: pan.y }, { rotate }] }]}
+        >
+          <GlassPanel style={styles.card} intensity={30}>
+            <Text style={styles.foodIcon}>{foodIcons[currentFood.name] ?? '🍽️'}</Text>
+            <Text style={styles.statement}>{promptFor(currentFood)}</Text>
+          </GlassPanel>
+        </Animated.View>
+      </View>
 
       <View style={styles.actions}>
         <ActionButton color="#ff1010" label="Swipe Left" icon={CLOSE_SYMBOL} size="large" onPress={() => choose('disliked')} glow />
@@ -133,6 +141,12 @@ export function SwipeScreen({ foods, currentIndex, likedCount, dislikedCount, on
         <ActionButton color="#6f6cff" label="Super Like" icon={STAR_SYMBOL} size="small" onPress={() => choose('superLiked')} />
         <ActionButton color="#00c90d" label="Swipe Right" icon={HEART_SYMBOL} size="large" onPress={() => choose('liked')} glow />
       </View>
+
+      {canUndo ? (
+        <Pressable accessibilityRole="button" onPress={onUndo} style={styles.undoButton}>
+          <Text style={styles.undoText}>Undo</Text>
+        </Pressable>
+      ) : null}
 
       <Text style={styles.hiddenCounts}>{likedCount} liked · {dislikedCount} disliked</Text>
     </View>
@@ -180,14 +194,30 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingHorizontal: 20,
-    paddingTop: 42
+    paddingTop: 42,
+    paddingBottom: 130
   },
   progressWrap: {
     marginHorizontal: 15,
-    marginBottom: 110
+    marginBottom: 82
+  },
+  cardStage: {
+    alignSelf: 'stretch'
+  },
+  backCard: {
+    backgroundColor: 'rgba(255,255,255,0.045)',
+    borderColor: 'rgba(255,255,255,0.045)',
+    borderRadius: 34,
+    borderWidth: 1,
+    bottom: -12,
+    left: 18,
+    position: 'absolute',
+    right: 18,
+    top: 20,
+    transform: [{ scale: 0.96 }]
   },
   cardWrap: {
-    height: 498
+    flex: 1
   },
   card: {
     alignItems: 'center',
@@ -208,7 +238,7 @@ const styles = StyleSheet.create({
     textAlign: 'center'
   },
   actions: {
-    bottom: 32,
+    bottom: 94,
     flexDirection: 'row',
     justifyContent: 'space-between',
     left: 26,
@@ -241,6 +271,25 @@ const styles = StyleSheet.create({
   hiddenCounts: {
     color: 'transparent',
     height: 0
+  },
+  undoButton: {
+    alignItems: 'center',
+    alignSelf: 'center',
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    borderColor: 'rgba(255,255,255,0.12)',
+    borderRadius: 999,
+    borderWidth: 1,
+    height: 30,
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+    position: 'absolute',
+    right: 24,
+    top: 62
+  },
+  undoText: {
+    color: '#d6d6d6',
+    fontSize: 12,
+    fontWeight: '800'
   },
   donePanel: {
     marginTop: 160,
