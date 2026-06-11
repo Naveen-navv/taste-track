@@ -34,7 +34,7 @@ export function IntroScreen({ onStart }: Props) {
           ]
         }}
       >
-        <GlassPanel variant="profile" style={styles.card} intensity={30}>
+        <GlassPanel style={styles.card} intensity={30}>
           <Text style={styles.emoji}>😋</Text>
           <Text style={styles.cardTitle}>Build Your Taste Profile</Text>
           <Text style={styles.cardCopy}>Swipe right on foods you love, left on foods you don't.</Text>
@@ -67,10 +67,10 @@ const styles = StyleSheet.create({
   },
   card: {
     alignItems: 'center',
-    minHeight: 595,
-    paddingBottom: 38,
+    minHeight: 540,
+    paddingBottom: 32,
     paddingHorizontal: 30,
-    paddingTop: 48
+    paddingTop: 44
   },
   emoji: {
     fontSize: 74,
