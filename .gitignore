@@ -7,3 +7,7 @@ yarn-error.log*
 expo-server.log
 expo-server.err.log
 .DS_Store
+
+# Debug screenshots used during development — not part of the deliverable
+current android images/
+current ios images/
